@@ -1,0 +1,16 @@
+[
+  {
+    "id": "fluxwire",
+    "name": "FluxWire",
+    "tagline": "Мультистрим-чат, OBS-оверлей, донаты и TTS",
+    "description": "Единый чат для 10 платформ, 7TV-смайлы, 5 сервисов донатов, баллы канала, видео/аудио алерты, слова-триггеры, 20 тем и системная озвучка.",
+    "category": "Стриминг",
+    "latest_version": "0.3.0",
+    "download_url": "https://github.com/Markerlink/fluxwire/releases/latest/download/fluxwire",
+    "download_url_linux": "https://github.com/Markerlink/fluxwire/releases/latest/download/fluxwire",
+    "download_url_windows": "https://github.com/Markerlink/fluxwire/releases/latest/download/fluxwire-win-x64.exe",
+    "changelog": "• Видео и аудио в кастомных алертах (OBS-оверлей + десктоп)\n• Слова-триггеры для наград за баллы канала и сообщений чата\n• Встроенный локальный медиасервер алертов (порт 9451)\n• Кроссплатформенный TTS и аудиовывод (Linux + Windows)",
+    "accent_color": "#38bdf8",
+    "status_tag": "released"
+  }
+]
