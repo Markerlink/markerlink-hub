@@ -120,6 +120,54 @@ onMounted(async () => {
   manifestUrl.value = cfg.manifest_url || "";
   await refreshCatalog();
 });
+
+const hubBusyId = ref<string | null>(null);
+const confirmUninstallId = ref<string | null>(null);
+let confirmUninstallTimer: ReturnType<typeof setTimeout> | null = null;
+
+async function hubInstallAction(item: any) {
+  if (!item?.id || hubBusyId.value) return;
+  hubBusyId.value = item.id;
+  confirmUninstallId.value = null;
+  try {
+    const url = item.download_url || item.download_url_linux || item.download_url_windows || "";
+    await invoke<string>("hub_install_app", {
+      appId: item.id,
+      url,
+      version: item.latest_version || "",
+    });
+    if ("installed" in item) item.installed = true;
+    if ("installed_version" in item && item.latest_version) item.installed_version = item.latest_version;
+  } catch (err) {
+    console.error("Ошибка установки:", err);
+  } finally {
+    hubBusyId.value = null;
+  }
+}
+
+async function hubUninstallAction(item: any) {
+  if (!item?.id || hubBusyId.value) return;
+  if (confirmUninstallId.value !== item.id) {
+    confirmUninstallId.value = item.id;
+    if (confirmUninstallTimer) clearTimeout(confirmUninstallTimer);
+    confirmUninstallTimer = setTimeout(() => {
+      if (confirmUninstallId.value === item.id) confirmUninstallId.value = null;
+    }, 4000);
+    return;
+  }
+  if (confirmUninstallTimer) clearTimeout(confirmUninstallTimer);
+  confirmUninstallId.value = null;
+  hubBusyId.value = item.id;
+  try {
+    await invoke<string>("uninstall_app", { appId: item.id });
+    if ("installed" in item) item.installed = false;
+    if ("installed_version" in item) item.installed_version = null;
+  } catch (err) {
+    console.error("Ошибка удаления:", err);
+  } finally {
+    hubBusyId.value = null;
+  }
+}
 </script>
 
 <template>
@@ -195,6 +243,22 @@ onMounted(async () => {
             class="btn-play"
           >
             ▶ Запустить {{ selectedApp.entry.name }}
+          </button>
+          <button
+            type="button"
+            class="hub-btn-install"
+            :disabled="hubBusyId === selectedApp.entry.id || busyAppId === selectedApp.entry.id"
+            @click="hubInstallAction(selectedApp)"
+          >
+            {{ hubBusyId === selectedApp.entry.id ? "⏳..." : (selectedApp.installed ? "🔄 Переустановить" : "⬇ Установить") }}
+          </button>
+          <button
+            type="button"
+            v-if="selectedApp.installed"
+            class="hub-btn-uninstall"
+            @click="hubUninstallAction(selectedApp)"
+          >
+            {{ confirmUninstallId === selectedApp.entry.id ? "Точно удалить?" : "🗑 Удалить" }}
           </button>
 
           <button

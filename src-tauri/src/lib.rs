@@ -284,6 +284,54 @@ async fn add_custom_catalog_app(
 }
 
 #[tauri::command]
+async fn hub_install_app(app_id: String, url: String, version: String) -> Result<String, String> {
+    let clean_id = app_id.trim();
+    if clean_id.is_empty() {
+        return Err("Не указан app_id".into());
+    }
+    if url.trim().is_empty() {
+        return Err("Не указан URL для установки".into());
+    }
+
+    let entry = AppEntry {
+        id: clean_id.to_string(),
+        name: clean_id.to_string(),
+        tagline: String::new(),
+        description: String::new(),
+        category: "Программа".into(),
+        latest_version: if version.trim().is_empty() {
+            "latest".into()
+        } else {
+            version.trim().to_string()
+        },
+        download_url: url.trim().to_string(),
+        changelog: String::new(),
+        accent_color: "#38bdf8".into(),
+        status_tag: "released".into(),
+    };
+
+    install_or_update_app(entry).await
+}
+
+#[tauri::command]
+async fn uninstall_app(app_id: String) -> Result<String, String> {
+    let clean_id = app_id.trim();
+    if clean_id.is_empty() || clean_id.contains('/') || clean_id.contains("..") {
+        return Err("Некорректный app_id".into());
+    }
+
+    let app_dir = hub_root_dir().join("apps").join(clean_id);
+    if !app_dir.exists() {
+        return Ok(format!("{} уже удалён", clean_id));
+    }
+
+    fs::remove_dir_all(&app_dir)
+        .map_err(|e| format!("Ошибка удаления {}: {}", clean_id, e))?;
+
+    Ok(format!("Удалено: {}", clean_id))
+}
+
+#[tauri::command]
 fn open_external_url(app: tauri::AppHandle, url: String) -> Result<(), String> {
     if !(url.starts_with("https://") || url.starts_with("http://")) {
         return Err("Некорректная ссылка".into());
@@ -316,6 +364,8 @@ pub fn run() {
             save_hub_config,
             fetch_apps_catalog,
             install_or_update_app,
+            hub_install_app,
+            uninstall_app,
             launch_app,
             add_custom_catalog_app,
             open_external_url
