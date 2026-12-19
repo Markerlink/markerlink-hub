@@ -5,12 +5,13 @@
     "tagline": "Мультистрим-чат, OBS-оверлей, донаты и TTS",
     "description": "Единый чат для 10 платформ, 7TV-смайлы, 5 сервисов донатов, баллы канала, видео/GIF/аудио алерты, слова-триггеры, раздельные OBS-источники чата и алертов, 20 тем и системная озвучка.",
     "category": "Стриминг",
-    "latest_version": "0.3.1",
+    "latest_version": "0.3.2",
     "download_url": "https://github.com/Markerlink/fluxwire/releases/latest/download/fluxwire",
     "download_url_linux": "https://github.com/Markerlink/fluxwire/releases/latest/download/fluxwire",
     "download_url_windows": "https://github.com/Markerlink/fluxwire/releases/latest/download/fluxwire-win-x64.exe",
     "changelog": "• Раздельные OBS-источники для чата (/chat) и алертов (/alerts)\n• Редактирование, вкл/выкл и удаление правил алертов\n• Исправлен рендер GIF в панели стримера и OBS (DMA-BUF + <img>)\n• Видео, GIF и аудио в кастомных алертах, слова-триггеры для наград",
     "accent_color": "#38bdf8",
-    "status_tag": "released"
+    "status_tag": "released",
+    "sha256_linux": "2972e7ab991a1a3f66f774c4fe3e38e7171dd7d813a467797d795d2e4b2a1e02"
   }
 ]
